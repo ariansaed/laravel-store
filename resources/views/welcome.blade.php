@@ -7,6 +7,7 @@
     <title>{{ config('app.name', 'Laravel') }}</title>
 </head>
 <body>
-        <h1> Home Page</h1>
+        <h1> صفحه اصلی </h1>
+        <h1> <a href="{{ route('panel') }}">پنل مدیریت</a>  </h1>
 </body>
 </html>
