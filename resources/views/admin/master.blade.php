@@ -10,8 +10,8 @@
     <link rel="stylesheet" type="text/css" media="screen"
           href="{{ url('panel/assets/css/perfect-scrollbar.min.css') }}"/>
     {{-- <link rel="stylesheet" type="text/css" media="screen" href="{{ url('panel/assets/css/style.css') }}" /> --}}
-    @vite('resources/css/app.css')
-{{--    <link rel="stylesheet" type="text/css" media="screen" href="{{ url('tailwind/assets/app-XkikhSbs.css') }}"/>--}}
+{{--   @vite('resources/css/app.css')--}}
+     <link rel="stylesheet" type="text/css" media="screen" href="{{ url('tailwind/assets/app-CexfJiF2.css') }}"/>
     <link defer rel="stylesheet" type="text/css" media="screen" href="{{ url('panel/assets/css/animate.css') }}"/>
     <script src="{{ url('panel/assets/js/perfect-scrollbar.min.js') }}"></script>
     <script defer src="{{ url('panel/assets/js/popper.min.js') }}"></script>

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Users;
 
+use AllowDynamicProperties;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Hash;
@@ -12,6 +13,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Nette\Utils\Paginator;
 
+#[AllowDynamicProperties]
 class UserList extends Component
 {
     use WithPagination;
@@ -24,9 +26,9 @@ class UserList extends Component
     public $mobile;
     #[validate('required|min:6')]
     public $password;
-
+    #[Validate('max:255')]
+    public $search;
     public $editIndex = null;
-
 
     public function createRow(): void
     {
@@ -50,7 +52,7 @@ class UserList extends Component
         $this->mobile = $user->mobile;
     }
 
-    public function updateRow (): void
+    public function updateRow(): void
     {
         $this->validate([
             'name' => 'required',
@@ -67,6 +69,17 @@ class UserList extends Component
         session()->flash('success', 'کاربر  ویرایش شد !');
         $this->editIndex = null;
         $this->reset();
+    }
+
+    public function searchData(): void
+    {
+        $this->users = User::query()
+            ->where(function ($query) {
+                $query->where('name', 'like', '%' . $this->search . '%')
+                    ->orWhere('email', 'like', '%' . $this->search . '%')
+                    ->orWhere('mobile', 'like', '%' . $this->search . '%');
+            })
+            ->paginate(5);
     }
 
     #[computed]

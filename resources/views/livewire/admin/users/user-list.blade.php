@@ -54,11 +54,41 @@
         </div>
     </div>
     <hr>
+
     <div class="panel">
         <div class="flex items-center justify-between mb-5">
             <h5 class="text-lg font-semibold dark:text-white-light">لیست کاربران</h5>
         </div>
         <br>
+        <form
+            class="absolute inset-x-0 z-10 hidden mb-4mx-4 -translate-y-1/2 top-1/2 sm:relative sm:top-0 sm:mx-0 sm:block sm:translate-y-0"
+            :class="{ '!block': search }" @submit.prevent="search = false">
+            <div class="relative">
+                <input wire:model="search" @keyup.enter="$wire.searchData" type="text"
+                       class="bg-gray-100 peer form-input placeholder:tracking-widest ltr:pl-9 ltr:pr-9 rtl:pr-9 rtl:pl-9 sm:bg-transparent ltr:sm:pr-4 rtl:sm:pl-4"
+                       placeholder="جستجو" />
+                <button type="button"
+                        class="absolute inset-0 appearance-none h-9 w-9 peer-focus:text-primary ltr:right-auto rtl:left-auto">
+                    <svg class="mx-auto" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="11.5" cy="11.5" r="9.5" stroke="currentColor" stroke-width="1.5"
+                                opacity="0.5" />
+                        <path d="M18.5 18.5L22 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </button>
+                <button type="button"
+                        class="absolute block -translate-y-1/2 top-1/2 hover:opacity-80 ltr:right-2 rtl:left-2 sm:hidden"
+                        @click="search = false">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor"
+                                stroke-width="1.5" />
+                        <path d="M14.5 9.50002L9.5 14.5M9.49998 9.5L14.5 14.5" stroke="currentColor" stroke-width="1.5"
+                              stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+        </form>
         <div class="mb-5">
             <div class="table-responsive">
                 <table>
