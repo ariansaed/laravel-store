@@ -1,6 +1,58 @@
 <?php
 
-function make_slug($text): array|string|null
-{
-   return preg_replace('/\s+/u', '-', trim($text));
+// function make_slug($text): array|string|null
+// {
+//    return preg_replace('/\s+/u', '-', trim($text));
+// }
+
+declare(strict_types=1);
+
+use Illuminate\Support\Str;
+
+if (! function_exists('make_slug')) {
+    /**
+     * تبدیل یک رشته به اسلاگ امن برای URL
+     *
+     * ویژگیها:
+     * - پشتیبانی از فارسی/عربی/لاتین
+     * - نرمالسازی نیمفاصله و اعداد فارسی
+     * - حذف کاراکترهای غیرمجاز URL
+     * - جلوگیری از دشِ تکراری در ابتدا/انتها
+     *
+     * @param  string      $text
+     * @param  string|null $fallback  در صورت خالی بودن نتیجه، این مقدار بازگردانده میشود
+     * @return string
+     */
+    function make_slug(string $text, ?string $fallback = null): string
+    {
+        // ۱. نرمالسازی: نیمفاصله، کشیده (تطویل) و فاصلههای غیراستاندارد
+        $text = str_replace(
+            ["\u{200C}", "\u{200D}", "\u{0640}"],
+            ' ',
+            $text
+        );
+
+        // ۲. تبدیل اعداد فارسی/عربی به لاتین برای یکپارچگی
+        $text = strtr($text, [
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        ]);
+
+        // ۳. حذف کاراکترهای غیرمجاز (فقط حروف، اعداد، فاصله و دش باقی میمانند)
+        $text = preg_replace('/[^\p{L}\p{N}\s-]+/u', '', $text) ?? '';
+
+        // ۴. یکسانسازی فاصله و دش با یک دش تکی
+        $text = preg_replace('/[\s-]+/u', '-', $text) ?? '';
+
+        // ۵. تبدیل به حروف کوچک (فقط لاتین تحت تأثیر قرار میگیرد)
+        $text = Str::lower($text);
+
+        // ۶. حذف دش از ابتدا و انتها
+        $slug = trim($text, '-');
+
+        // ۷. در صورت خالی بودن، از fallback استفاده میکنیم
+        return $slug !== '' ? $slug : ($fallback ?? 'n-a');
+    }
 }
