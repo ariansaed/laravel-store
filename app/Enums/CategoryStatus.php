@@ -4,6 +4,6 @@ namespace App\Enums;
 
 enum CategoryStatus:string
 {
-    case ACTIVE = 'active';
-    case INACTIVE = 'inactive';
+    case Active = 'active';
+    case Inactive = 'inactive';
 }

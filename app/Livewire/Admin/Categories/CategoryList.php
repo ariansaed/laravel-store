@@ -7,12 +7,14 @@ use AllowDynamicProperties;
 use App\Models\Category;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
@@ -22,53 +24,48 @@ class CategoryList extends Component
     use WithPagination, WithFileUploads;
 
     #[validate('required')]
-    public $name;
+    public string $name = '';
 
-    public $parent_id;
+    public ?int $parent_id = null;
 
     #[Validate('nullable|image|mimes:jpeg,jpg,png|max:2048')]
-    public $image;
+    public ?TemporaryUploadedFile $image = null;
 
-    public $editIndex = null;
-    public $search;
+    public ?int $editIndex = null;
+    public string $search = '';
 
     public function createRow(): void
     {
         $this->validate();
-        $image = null;
-        if ($this->image) {
-            try {
-                $image = $this->image->hashName();
-                $this->image->storeAs('images/categories', $image, 'public');
-            } catch (\Throwable $e) {
-                report($e);
-                session()->flash(
-                    'error', 'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.'
-                );
-                return;
-            }
-        }
         try {
-            Category::query()->create([
-                'name' => $this->name,
-                'slug' => make_slug($this->name),
-                'image' => $image,
-                'parent_id' => $this->parent_id,
-            ]);
-            session()->flash(
-                'success',
-                'دسته بندی ایجاد شد!'
-            );
-            $this->reset();
+            $image = $this->image->hashName();
+            $this->image->storeAs('images/categories', $image, 'public');
         } catch (\Throwable $e) {
-            if ($image && Storage::disk('public')->exists('images/categories/' . $image)) {
-                Storage::disk('public')->delete('images/categories/' . $image);
-            }
             report($e);
             session()->flash(
                 'error',
-                'مشکلی در ذخیره دسته‌بندی پیش اومد. لطفاً دوباره تلاش کنید.'
+                'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.'
             );
+            return;
+        }
+        $imageName = $this->image->hashName();
+        $imagePath = 'images/categories/' . $imageName;
+        try {
+            DB::transaction(function () use ($imageName) {
+                Category::query()->create([
+                    'name' => $this->name,
+                    'slug' => make_slug($this->name),
+                    'image' => $imageName,
+                    'parent_id' => $this->parent_id,
+                ]);
+                $this->image->storeAs('images/categories', $imageName, 'public');
+            });
+            session()->flash('success', 'دسته بندی ایجاد شد!');
+            $this->reset();
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($imagePath);
+            report($e);
+            session()->flash('error', 'مشکلی در ذخیره دسته‌بندی پیش اومد. لطفاً دوباره تلاش کنید.');
         }
     }
 
@@ -93,12 +90,12 @@ class CategoryList extends Component
         if ($this->image) {
             try {
                 $image = $this->image->hashName();
-                $this->image->
-                storeAs('images/categories/', $image, 'public');
+                $this->image->storeAs('images/categories/', $image, 'public');
             } catch (\Throwable $e) {
                 report($e);
                 session()->flash(
-                    'error', 'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.'
+                    'error',
+                    'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.'
                 );
                 return;
             }
@@ -127,7 +124,8 @@ class CategoryList extends Component
             // اگر تصویر جدید ذخیره شده ولی آپدیت دیتابیس شکست خورد،
             // تصویر جدید را حذف می‌کنیم
             if (
-                $this->image && $image !== $oldImage && Storage::disk('public')->exists('images/categories/' . $image)) {
+                $this->image && $image !== $oldImage && Storage::disk('public')->exists('images/categories/' . $image)
+            ) {
                 Storage::disk('public')->delete('images/categories/' . $image);
             }
             report($e);
@@ -138,13 +136,13 @@ class CategoryList extends Component
         }
     }
 
-    #[on('destroy-category')]
+    #[On('destroy-category')]
     public function destroyRow(int $category_id): void
     {
         Category::destroy($category_id);
     }
 
-    #[computed]
+    #[Computed]
     public function categories(): LengthAwarePaginator
     {
         return Category::query()->with('parentCategory')->paginate(10);

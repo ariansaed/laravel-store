@@ -9,14 +9,15 @@
     <link rel="icon" type="image/x-icon" href="{{ url('panel/assets/favicon.png') }}favicon.png"/>
     <link rel="stylesheet" type="text/css" media="screen"
           href="{{ url('panel/assets/css/perfect-scrollbar.min.css') }}"/>
-    {{-- <link rel="stylesheet" type="text/css" media="screen" href="{{ url('panel/assets/css/style.css') }}" /> --}}
-{{--   @vite('resources/css/app.css')--}}
-     <link rel="stylesheet" type="text/css" media="screen" href="{{ url('tailwind/assets/app-CexfJiF2.css') }}"/>
+     <link rel="stylesheet" type="text/css" media="screen" href="{{ url('panel/assets/css/style.css') }}" />
+   @vite('resources/css/app.css')
+{{--     <link rel="stylesheet" type="text/css" media="screen" href="{{ url('tailwind/assets/app-uqkBwWGJ.css') }}"/>--}}
     <link defer rel="stylesheet" type="text/css" media="screen" href="{{ url('panel/assets/css/animate.css') }}"/>
     <script src="{{ url('panel/assets/js/perfect-scrollbar.min.js') }}"></script>
     <script defer src="{{ url('panel/assets/js/popper.min.js') }}"></script>
     <script defer src="{{ url('panel/assets/js/tippy-bundle.umd.min.js') }}"></script>
     <script defer src="{{ url('panel/assets/js/sweetalert.min.js') }}"></script>
+    <wireui:scripts />
 </head>
 
 <body x-data="main" class="relative overflow-x-hidden text-sm antialiased font-normal font-vazir font-nunito"
@@ -32,8 +33,9 @@
 
 <div class="min-h-screen text-black main-container dark:text-white-dark" :class="[$store.app.navbar]">
     <!-- start sidebar section -->
+    @persist('sidebar')
    @include('admin.layouts.sidebar')
-    <!-- end sidebar section -->
+    @endpersist
 
     <div class="main-content">
         <!-- start header section -->
@@ -229,19 +231,26 @@
                     value: 'tr',
                 },
             ],
-
             removeNotification(value) {
                 this.notifications = this.notifications.filter((d) => d.id !== value);
             },
-
             removeMessage(value) {
                 this.messages = this.messages.filter((d) => d.id !== value);
             },
         }));
-
-
     });
 </script>
+{{--<script>--}}
+{{--    document.addEventListener('livewire:navigated', function () {--}}
+{{--        // همه‌ی selectorهای رایج لودینگ رو یکجا هدف می‌گیریم--}}
+{{--        document.querySelectorAll(--}}
+{{--            '#loading, .loader, .preloader, .page-loading, [class*="loading"]'--}}
+{{--        ).forEach(function (el) {--}}
+{{--            el.style.display = 'none';--}}
+{{--            el.classList.add('hidden'); // چون از تیلویند استفاده می‌کنی--}}
+{{--        });--}}
+{{--    });--}}
+{{--</script>--}}
 </body>
 
 </html>

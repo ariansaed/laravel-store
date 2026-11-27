@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Category extends Model
 {
-    use softDeletes;
+    use SoftDeletes;
 
     protected $fillable =
         [
@@ -20,6 +20,11 @@ class Category extends Model
             'status',
             'parent_id'
         ];
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }   
 
     public function parentCategory(): BelongsTo
     {
