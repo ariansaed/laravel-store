@@ -17,6 +17,7 @@ use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Throwable;
 
 #[AllowDynamicProperties]
 class CategoryList extends Component
@@ -37,36 +38,29 @@ class CategoryList extends Component
     public function createRow(): void
     {
         $this->validate();
-        try {
-            $image = $this->image->hashName();
-            $this->image->storeAs('images/categories', $image, 'public');
-        } catch (\Throwable $e) {
-            report($e);
-            session()->flash(
-                'error',
-                'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.'
-            );
-            return;
-        }
+
         $imageName = $this->image->hashName();
         $imagePath = 'images/categories/' . $imageName;
         try {
             DB::transaction(function () use ($imageName) {
                 Category::query()->create([
-                    'name' => $this->name,
-                    'slug' => make_slug($this->name),
-                    'image' => $imageName,
+                    'name'      => $this->name,
+                    'slug'      => make_unique_slug($this->name, Category::class),
+                    'image'     => $imageName,
                     'parent_id' => $this->parent_id,
                 ]);
-                $this->image->storeAs('images/categories', $imageName, 'public');
+                $stored = $this->image->storeAs('images/categories', $imageName, 'public');
+                if (! $stored) {
+                    throw new \RuntimeException('ذخیره‌سازی تصویر دسته‌بندی با شکست مواجه شد');
+                }
             });
-            session()->flash('success', 'دسته بندی ایجاد شد!');
-            $this->reset();
         } catch (\Throwable $e) {
-            Storage::disk('public')->delete($imagePath);
             report($e);
-            session()->flash('error', 'مشکلی در ذخیره دسته‌بندی پیش اومد. لطفاً دوباره تلاش کنید.');
+            Storage::disk('public')->delete($imagePath);
+            session()->flash('error', 'ایجاد دسته‌بندی با خطا مواجه شد.');
+            return;
         }
+        session()->flash('success', 'دسته‌بندی ایجاد شد!');
     }
 
     public function editRow(int $id): void
@@ -82,58 +76,37 @@ class CategoryList extends Component
     {
         $this->validate();
         $category = Category::query()->findOrFail($this->editIndex);
-        // تصویر قبلی
-        $oldImage = $category->image;
-        // فعلاً تصویر قبلی را نگه می‌داریم
-        $image = $oldImage;
-        // اگر تصویر جدید انتخاب شده
-        if ($this->image) {
-            try {
-                $image = $this->image->hashName();
-                $this->image->storeAs('images/categories/', $image, 'public');
-            } catch (\Throwable $e) {
-                report($e);
-                session()->flash(
-                    'error',
-                    'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.'
-                );
-                return;
-            }
-        }
+        $newImageName = $this->image?->hashName();
+        $oldImageName = $category->image;
         try {
-
-            $category->update([
-                'name' => $this->name,
-                'slug' => make_slug($this->name),
-                'image' => $image,
-                'parent_id' => $this->parent_id,
-            ]);
-            // اگر تصویر جدید آپلود شده،
-            // تصویر قبلی را حذف کن
-            if (
-                $this->image &&
-                $oldImage &&
-                Storage::disk('public')->exists('images/categories/' . $oldImage)
-            ) {
-                Storage::disk('public')->delete('images/categories/' . $oldImage);
-            }
-            session()->flash('success', 'دسته بندی ویرایش شد!');
-            $this->editIndex = null;
-            $this->reset();
-        } catch (\Throwable $e) {
-            // اگر تصویر جدید ذخیره شده ولی آپدیت دیتابیس شکست خورد،
-            // تصویر جدید را حذف می‌کنیم
-            if (
-                $this->image && $image !== $oldImage && Storage::disk('public')->exists('images/categories/' . $image)
-            ) {
-                Storage::disk('public')->delete('images/categories/' . $image);
-            }
+            DB::transaction(function () use ($category, $newImageName) {
+                $category->update([
+                    'name'      => $this->name,
+                    'slug'      => make_unique_slug($this->name, Category::class),
+                    'image'     => $newImageName ?? $category->image,
+                    'parent_id' => $this->parent_id,
+                ]);
+                if ($this->image) {
+                    $stored = $this->image->storeAs('images/categories', $newImageName, 'public');
+                    if (! $stored) {
+                        throw new \RuntimeException('ذخیره‌سازی تصویر دسته‌بندی با شکست مواجه شد');
+                    }
+                }
+            });
+        } catch (Throwable $e) {
             report($e);
-            session()->flash(
-                'error',
-                'مشکلی در ویرایش دسته‌بندی پیش اومد. لطفاً دوباره تلاش کنید.'
-            );
+            if ($newImageName) {
+                Storage::disk('public')->delete('images/categories/' . $newImageName);
+            }
+            session()->flash('error', 'ویرایش دسته‌بندی با خطا مواجه شد.');
+            return;
         }
+        // عکس قدیمی فقط بعد از موفقیت کامل پاک می‌شه
+        if ($newImageName && $oldImageName) {
+            Storage::disk('public')->delete('images/categories/' . $oldImageName);
+        }
+        $this->reset();
+        session()->flash('success', 'دسته‌بندی ویرایش شد!');
     }
 
     #[On('destroy-category')]

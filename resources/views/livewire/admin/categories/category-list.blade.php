@@ -126,8 +126,8 @@
                         <tr>
                             <td>{{ $this->categories->firstItem() + $index }}</td>
                             <td class="whitespace-nowrap flex items-center justify-center">
-                                <img src="{{ Storage::url('images/categories/' . $category->image) }}"
-                                     alt="{{ $category->image }}" class="object-cover w-16 h-16 mb-5">
+                                 <img src="{{ Storage::disk('public')->url('images/categories/' . $category->image) }}"
+                                         alt="{{ $category->name }}" class="object-cover w-16 h-16">
                             </td>
                             <td class="whitespace-nowrap"> {{ $category->name }}</td>
                             <td class="whitespace-nowrap">{{ $category->parentCategory->name }}</td>
