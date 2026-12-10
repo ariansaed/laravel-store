@@ -55,16 +55,23 @@ class EditProduct extends Component
         $this->category_id = $product->category_id;
         $this->brand_id = $product->brand_id;
         $this->currentImage = $product->image;
-
     }
 
     public function updateRow(): void
     {
         $this->validate([
-            'name' => ['required', 'string', 'max:255',
-                Rule::unique('products', 'name')->ignore($this->product->id)],
-            'e_name' => ['required', 'string', 'max:255',
-                Rule::unique('products', 'e_name')->ignore($this->product->id)],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('products', 'name')->ignore($this->product->id)
+            ],
+            'e_name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('products', 'e_name')->ignore($this->product->id)
+            ],
             'price' => 'nullable|integer|min:0',
             'discount' => 'nullable|integer|min:0',
             'count' => 'required|integer|min:0',
@@ -81,7 +88,7 @@ class EditProduct extends Component
                 $this->product->update([
                     'name' => $this->name,
                     'e_name' => $this->e_name,
-                    'slug' => make_slug($this->e_name),
+                    'slug' => make_unique_slug($this->e_name, Product::class),
                     'price' => $this->price,
                     'discount' => $this->discount ?? 0,
                     'count' => $this->count,
@@ -118,7 +125,9 @@ class EditProduct extends Component
             ->where('parent_id', '!=', null)
             ->pluck('name', 'id');
         $brands = Brand::query()->pluck('name', 'id');
-        return view('livewire.admin.products.edit-product',
-            compact('categories', 'brands'));
+        return view(
+            'livewire.admin.products.edit-product',
+            compact('categories', 'brands')
+        );
     }
 }

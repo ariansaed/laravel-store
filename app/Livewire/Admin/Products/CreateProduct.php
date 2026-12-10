@@ -56,39 +56,42 @@ class CreateProduct extends Component
     public function createRow(): void
     {
         $this->validate();
-
         $imageName = $this->image->hashName();
         $imagePath = 'images/products/' . $imageName;
-
         try {
             DB::transaction(function () use ($imageName) {
                 Product::query()->create([
-                    'name' => $this->name,
-                    'e_name' => $this->e_name,
-                    'slug' => make_slug($this->name),
-                    'price' => $this->price,
-                    'discount' => $this->discount ?? 0,
-                    'count' => $this->count,
-                    'max_sell' => $this->max_sell,
-                    'image' => $imageName,
+                    'name'        => $this->name,
+                    'e_name'      => $this->e_name,
+                    'slug' => make_unique_slug($this->e_name, Product::class),
+                    'price'       => $this->price,
+                    'discount'    => $this->discount ?: 0,
+                    'count'       => $this->count,
+                    'max_sell'    => $this->max_sell,
+                    'image'       => $imageName,
                     'description' => $this->description,
-                    'status' => ProductStatus::Active->value,
+                    'status'      => ProductStatus::Active->value,
                     'category_id' => $this->category_id,
-                    'brand_id' => $this->brand_id,
+                    'brand_id'    => $this->brand_id,
                 ]);
+                $stored = $this->image->storeAs('images/products', $imageName, 'public');
 
-                $this->image->storeAs('images/products', $imageName, 'public');
+                if (! $stored) {
+                    throw new \RuntimeException('ذخیره‌سازی تصویر محصول با شکست مواجه شد');
+                }
             });
         } catch (\Throwable $e) {
             Storage::disk('public')->delete($imagePath);
             report($e);
+            session()->flash('error', 'خطایی در ایجاد محصول رخ داد.');
+            return;
         }
         session()->flash('success', 'محصول ایجاد شد!');
         $this->redirectRoute('admin.products.list');
     }
 
     #[Layout('admin.master', ['title' => 'ایجاد محصول'])]
-    public function render(): view
+    public function render(): View
     {
         $categories = Category::query()
             ->where('parent_id', '!=', null)
