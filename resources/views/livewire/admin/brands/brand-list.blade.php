@@ -113,8 +113,8 @@
                         <tr>
                             <td>{{ $this->brands->firstItem() + $index }}</td>
                             <td class="whitespace-nowrap flex items-center justify-center">
-                                <img src="{{ Storage::url('images/brands/' . $brand->image) }}"
-                                     alt="{{ $brand->image }}" class="object-cover w-16 h-16 mb-5">
+                                <img src="{{ Storage::disk('public')->url('images/brands/' . $brand->image) }}"
+                                         alt="{{ $brand->name }}" class="object-cover w-16 h-16">
                             </td>
                             <td class="whitespace-nowrap"> {{ $brand->name }}</td>
                             <td class="whitespace-nowrap">{{ $brand->status }}</td>

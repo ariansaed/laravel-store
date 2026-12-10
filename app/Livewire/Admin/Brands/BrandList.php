@@ -16,6 +16,7 @@ use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Throwable;
 
 #[AllowDynamicProperties]
 class BrandList extends Component
@@ -30,71 +31,31 @@ class BrandList extends Component
     public $editIndex = null;
     public $search;
 
-//    public function createRow(): void
-//    {
-//        $this->validate();
-//        $image = null;
-//        if ($this->image) {
-//            try {
-//                $image = $this->image->hashName();
-//                $this->image->storeAs('images/brands', $image, 'public');
-//            } catch (\Throwable $e) {
-//                report($e);
-//                session()->flash(
-//                    'error', 'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.');
-//                return;
-//            }
-//        }
-//        try {
-//            Brand::query()->create([
-//                'name' => $this->name,
-//                'slug' => make_slug($this->name),
-//                'image' => $image,
-//            ]);
-//            session()->flash(
-//                'success', 'دسته بندی ایجاد شد!',);
-//            $this->reset();
-//        } catch (\Throwable $e) {
-//            if ($image && Storage::disk('public')->exists('images/brands/' . $image)) {
-//                Storage::disk('public')->delete('images/brands/' . $image);
-//            }
-//            report($e);
-//            session()->flash(
-//                'error', 'مشکلی در ذخیره دسته‌بندی پیش اومد. لطفاً دوباره تلاش کنید.');
-//        }
-//    }
     public function createRow(): void
     {
         $this->validate();
-        $imagePath = null;
-        if ($this->image) {
-            try {
-                // ذخیره خودکار با نام هش شده در دیسک public
-                $imagePath = $this->image->store('images/brands', 'public');
-            } catch (\Throwable $e) {
-                report($e);
-                session()->flash('error', 'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.');
-                return;
-            }
-        }
+        $imageName = $this->image?->hashName();
         try {
-            DB::transaction(function () use ($imagePath) {
+            DB::transaction(function () use ($imageName) {
                 Brand::query()->create([
                     'name' => $this->name,
                     'slug' => make_slug($this->name),
-                    'image' => $imagePath, // یا basename($imagePath) اگر فقط نام فایل را می‌خواهید
+                    'image' => $imageName,
                 ]);
+                if ($this->image) {
+                    $this->image->storeAs('images/brands', $imageName, 'public');
+                }
             });
-            session()->flash('success', 'برند با موفقیت ایجاد شد!');
-            $this->reset();
-        } catch (\Throwable $e) {
-            // حذف فایل در صورت بروز خطا در دیتابیس
-            if ($imagePath && Storage::disk('public')->exists($imagePath)) {
-                Storage::disk('public')->delete($imagePath);
-            }
+        } catch (Throwable $e) {
             report($e);
-            session()->flash('error', 'مشکلی در ذخیره برند پیش آمد. لطفاً دوباره تلاش کنید.');
+            if ($imageName) {
+                Storage::disk('public')->delete('images/brands/' . $imageName);
+            }
+            session()->flash('error', 'ایجاد برند با خطا مواجه شد.');
+            return;
         }
+        session()->flash('success', 'برند با موفقیت ایجاد شد!');
+        $this->reset();
     }
 
     public function editRow(int $id): void
@@ -105,105 +66,37 @@ class BrandList extends Component
         $this->reset('image');
     }
 
-//    public function updateRow(): void
-//    {
-//        $this->validate();
-//        $brand = Brand::query()->findOrFail($this->editIndex);
-//        // تصویر قبلی
-//        $oldImage = $brand->image;
-//        // فعلاً تصویر قبلی را نگه می‌داریم
-//        $image = $oldImage;
-//        // اگر تصویر جدید انتخاب شده
-//        if ($this->image) {
-//            try {
-//                $image = $this->image->hashName();
-//                $this->image->
-//                storeAs('images/brands/', $image, 'public');
-//            } catch (\Throwable $e) {
-//                report($e);
-//                session()->flash(
-//                    'error', 'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.'
-//                );
-//                return;
-//            }
-//        }
-//        try {
-//
-//            $brand->update([
-//                'name' => $this->name,
-//                'slug' => make_slug($this->name),
-//                'image' => $image,
-//            ]);
-//            // اگر تصویر جدید آپلود شده،
-//            // تصویر قبلی را حذف کن
-//            if (
-//                $this->image &&
-//                $oldImage &&
-//                Storage::disk('public')->exists('images/brands/' . $oldImage)
-//            ) {
-//                Storage::disk('public')->delete('images/brands/' . $oldImage);
-//            }
-//            session()->flash('success', ' برند ویرایش شد!');
-//            $this->editIndex = null;
-//            $this->reset();
-//        } catch (\Throwable $e) {
-//            // اگر تصویر جدید ذخیره شده ولی آپدیت دیتابیس شکست خورد،
-//            // تصویر جدید را حذف می‌کنیم
-//            if (
-//                $this->image && $image !== $oldImage && Storage::disk('public')->exists('images/brands/' . $image)) {
-//                Storage::disk('public')->delete('images/brands/' . $image);
-//            }
-//            report($e);
-//            session()->flash(
-//                'error',
-//                'مشکلی در ویرایش برند پیش اومد. لطفاً دوباره تلاش کنید.'
-//            );
-//        }
-//    }
     public function updateRow(): void
     {
         $this->validate();
         $brand = Brand::query()->findOrFail($this->editIndex);
-        $oldImage = $brand->image;
-        $newImagePath = null;
-        // ۱. آپلود تصویر جدید در صورت وجود
-        if ($this->image) {
-            try {
-                // حذف اسلش اضافه از انتهای مسیر
-                $newImagePath = $this->image->store('images/brands', 'public');
-            } catch (\Throwable $e) {
-                report($e);
-                session()->flash('error', 'آپلود تصویر با مشکل مواجه شد. لطفاً دوباره تلاش کنید.');
-                return;
-            }
-        }
-        // ۲. به‌روزرسانی دیتابیس داخل تراکنش
+        $newImageName = $this->image?->hashName();
+        $oldImageName = $brand->image;
         try {
-            DB::transaction(function () use ($brand, $newImagePath) {
+            DB::transaction(function () use ($brand, $newImageName) {
                 $brand->update([
                     'name' => $this->name,
                     'slug' => make_slug($this->name),
-                    // اگر تصویر جدید اپلود شده بود مسیر جدید، در غیر این صورت همان مسیر قبلی
-                    'image' => $newImagePath ?? $brand->image,
+                    'image' => $newImageName ?? $brand->image,
                 ]);
+                if ($this->image) {
+                    $this->image->storeAs('images/brands', $newImageName, 'public');
+                }
             });
-            // ۳. در صورت موفقیت دیتابیس، تصویر قدیمی پاک می‌شود
-            if ($newImagePath && $oldImage) {
-                Storage::disk('public')->delete($oldImage);
-            }
-            session()->flash('success', 'برند با موفقیت ویرایش شد!');
-            // ریست کردن فرم و مقادیر ویرایش
-            $this->reset(['name', 'image', 'editIndex']);
-        } catch (\Throwable $e) {
-            // ۴. در صورت شکست دیتابیس، تصویر جدیدِ آپلود شده پاک می‌شود
-            if ($newImagePath) {
-                Storage::disk('public')->delete($newImagePath);
-            }
+        } catch (Throwable $e) {
             report($e);
-            session()->flash('error', 'مشکلی در ویرایش برند پیش آمد. لطفاً دوباره تلاش کنید.');
+            if ($newImageName) {
+                Storage::disk('public')->delete('images/brands/' . $newImageName);
+            }
+            session()->flash('error', 'ویرایش برند با خطا مواجه شد.');
+            return;
         }
+        if ($newImageName && $oldImageName) {
+            Storage::disk('public')->delete('images/brands/' . $oldImageName);
+        }
+        session()->flash('success', 'برند با موفقیت ویرایش شد!');
+        $this->reset(['name', 'image', 'editIndex']);
     }
-
     #[on('destroy-brand')]
     public function destroyRow(int $brand_id): void
     {
@@ -214,7 +107,6 @@ class BrandList extends Component
     public function brands()
     {
         return Brand::query()->paginate(10);
-
     }
 
     public function placeholder(): View
