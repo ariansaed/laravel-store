@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-uqkBwWGJ.css",
+    "file": "assets/app-BXP_pd9J.css",
     "name": "app",
     "names": [
       "app.css"
@@ -26,7 +26,7 @@
     "src": "resources/fonts/woff2/FD/Vazir-Light-FD.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CvQ5XWTR.js",
+    "file": "assets/app-6TRizSwQ.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

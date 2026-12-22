@@ -24,7 +24,7 @@ return new class extends Migration
             $table->integer('viewed')->default(0);
             $table->integer('sold')->default(0);
             $table->string('image');
-            $table->string('description');
+            $table->text('description');
             $table->string('status')->default(productStatus:: Active->value);
             $table->foreignId('category_id')->constrained('categories');
             $table->foreignId('brand_id')->constrained('brands');
