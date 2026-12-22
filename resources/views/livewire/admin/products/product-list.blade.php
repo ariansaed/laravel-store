@@ -4,7 +4,7 @@
         @include('admin.layouts.alert')
         @include('admin.layouts.waiting')
         <div class="flex items-center justify-between mb-5">
-            <h5 class="text-lg font-semibold dark:text-white-light">لیست محصولات  </h5>
+            <h5 class="text-lg font-semibold dark:text-white-light">لیست محصولات </h5>
         </div>
         <br>
     </div>
@@ -35,7 +35,7 @@
             </a>
             <a href="{{route('admin.create.product')}}" type="button" x-tooltip="createProduct"
                class="btn btn-success m-1 w-[300px]">
-               ایجاد محصول جدید
+                ایجاد محصول جدید
 
             </a>
         </div>
@@ -82,6 +82,7 @@
                         <th class="text-center"> قیمت (تومان)</th>
                         <th class="text-center">دسته بندی</th>
                         <th class="text-center">برند</th>
+                        <th class="text-center">تنوع قیمت</th>
                         <th class="text-center">تاریخ ایجاد</th>
                         <th class="text-center">عملیات</th>
                     </tr>
@@ -100,6 +101,10 @@
                             <td class="whitespace-nowrap">{{ number_format($product->price) }}</td>
                             <td class="whitespace-nowrap">{{ $product->category->name }}</td>
                             <td class="whitespace-nowrap">{{ $product->brand->name }}</td>
+                            <td class="whitespace-nowrap flex justify-center">
+                                <a href="{{route('admin.product.prices',$product->id)}}"
+                                   class="btn btn-outline-info border-r-4 rounded-xl shadow-lg shadow-blue-500/50">تنوع قیمت</a>
+                            </td>
                             <td class="whitespace-nowrap">{{ verta($product->created_at)->format('Y/m/d') }}</td>
                             <td class=" flex items-center justify-center border-b border-[#ebedf2] p-3 text-center dark:border-[#191e3a]">
                                 <a href="{{route('admin.edit.product',$product->id)}}" type="button"

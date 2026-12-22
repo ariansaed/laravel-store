@@ -9,6 +9,7 @@ use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -83,10 +84,19 @@ class CreateProduct extends Component
         } catch (\Throwable $e) {
             Storage::disk('public')->delete($imagePath);
             report($e);
-            session()->flash('error', 'خطایی در ایجاد محصول رخ داد.');
+            LivewireAlert::title('خطا')
+                ->text('ایجاد محصول با خطا مواجه شد.')
+                ->error()
+                ->timer(null)
+                ->withConfirmButton('باشه')
+                ->show();
             return;
         }
-        session()->flash('success', 'محصول ایجاد شد!');
+        LivewireAlert::title(' محصول ایجاد شد!')
+            ->success()
+            ->timer(null)
+            ->withConfirmButton('باشه')
+            ->show();
         $this->redirectRoute('admin.products.list');
     }
 
