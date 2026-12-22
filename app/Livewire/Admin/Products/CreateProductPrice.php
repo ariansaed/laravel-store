@@ -8,6 +8,7 @@ use App\Models\Guaranty;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -48,67 +49,65 @@ class CreateProductPrice extends Component
     public function createRow(): void
     {
         $this->validate();
-        $exit = ProductPrice::query()
+        $exists = ProductPrice::query()
+            ->where('product_id', $this->product_id)
             ->where('color_id', $this->color_id)
             ->where('guaranty_id', $this->guaranty_id)
-            ->where('product_id', $this->product->id)
             ->exists();
-        if ($exit) {
-            LivewireAlert::title('error')
+        if ($exists) {
+            LivewireAlert::title('خطا')
                 ->text('برای این محصول این رنگ و گارانتی ثبت شده')
                 ->error()
                 ->timer(null)
                 ->withConfirmButton('باشه')
                 ->show();
-        } else {
-            try {
+            return;
+        }
+        try {
+            DB::transaction(function () {
+                $product = Product::query()->lockForUpdate()->findOrFail($this->product_id);
+                $discount = $this->discount ?? 0;
+                $finalPrice = (int) round($this->main_price - ($this->main_price * $discount / 100));
+                $currentPrice = (int) round($product->price - ($product->price * $product->discount / 100));
                 ProductPrice::query()->create([
-                    'main_price' => $this->main_price,
-                    'price' => ($this->main_price) - (($this->main_price * $this->discount) / 100),
-                    'discount' => $this->discount ?? 0,
-                    'count' => $this->count,
-                    'max_sell' => $this->max_sell,
-                    'status' => ProductStatus::Active->value,
-                    'product_id' => $this->product_id,
-                    'color_id' => $this->color_id,
+                    'main_price'  => $this->main_price,
+                    'price'       => $finalPrice,
+                    'discount'    => $discount,
+                    'count'       => $this->count,
+                    'max_sell'    => $this->max_sell,
+                    'status'      => ProductStatus::Active->value,
+                    'product_id'  => $product->id,
+                    'color_id'    => $this->color_id,
                     'guaranty_id' => $this->guaranty_id,
                 ]);
-                $checkColor = $this->product->colors()->where('color_id', $this->color_id)->exists();
-                if (!$checkColor) {
-                    $this->product->colors()->attach($this->color_id);
-                }
-                $checkGuaranty = $this->product->guaranties()->where('guaranty_id', $this->guaranty_id)->exists();
-                if (!$checkGuaranty) {
-                    $this->product->guaranties()->attach($this->guaranty_id);
-                }
-                $checkPrice = ($this->main_price) - (($this->main_price * $this->discount) / 100) <
-                    ($this->product->price) - (($this->product->price * $this->product->discont) / 100);
-                if ($checkPrice) {
-                    Product::query()->find($this->product->id)->update([
-                        'price' => $this->main_price,
-                        'discount' => $this->discount,
-                        'count' => $this->count,
+                $product->colors()->syncWithoutDetaching([$this->color_id]);
+                $product->guaranties()->syncWithoutDetaching([$this->guaranty_id]);
+                if (!$product->price || $finalPrice < $currentPrice) {
+                    $product->update([
+                        'price'    => $this->main_price,
+                        'discount' => $discount,
+                        'count'    => $this->count,
                         'max_sell' => $this->max_sell,
                     ]);
                 }
-            } catch (Throwable $e) {
-                report($e);
-                LivewireAlert::title('خطا')
-                    ->text('ایجاد تنوع محصول با خطا مواجه شد.')
-                    ->error()
-                    ->timer(null)
-                    ->withConfirmButton('باشه')
-                    ->show();
-                return;
-            }
-            LivewireAlert::title('تنوع محصول ایجاد شد!')
-                ->success()
+            });
+        } catch (Throwable $e) {
+            report($e);
+            LivewireAlert::title('خطا')
+                ->text('ایجاد تنوع محصول با خطا مواجه شد.')
+                ->error()
                 ->timer(null)
                 ->withConfirmButton('باشه')
-                ->onConfirm('goToPrices')
-                ->onDismiss('goToPrices')
                 ->show();
+            return;
         }
+        LivewireAlert::title('تنوع محصول ایجاد شد!')
+            ->success()
+            ->timer(null)
+            ->withConfirmButton('باشه')
+            ->onConfirm('goToPrices')
+            ->onDismiss('goToPrices')
+            ->show();
     }
 
     public function goToPrices(): void
