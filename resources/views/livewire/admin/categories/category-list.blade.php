@@ -116,6 +116,7 @@
                         <th class="text-center">عکس</th>
                         <th class="text-center">نام دسته بندی</th>
                         <th class="text-center">دسته بندی پدر</th>
+                        <th class="text-center">ویژگی ها</th>
                         <th class="text-center">وضعیت</th>
                         <th class="text-center">تاریخ دسته بندی</th>
                         <th class="text-center">عملیات</th>
@@ -131,6 +132,10 @@
                             </td>
                             <td class="whitespace-nowrap"> {{ $category->name }}</td>
                             <td class="whitespace-nowrap">{{ $category->parentCategory->name }}</td>
+                            <td class="whitespace-nowrap flex justify-center">
+                                <a href="{{route('admin.categories.attribute',$category->id)}}"
+                                   class="btn btn-outline-info border-r-4 rounded-xl shadow-lg shadow-blue-500/50">ویژگی ها </a>
+                            </td>
                             <td class="whitespace-nowrap">{{ $category->status }}</td>
                             <td class="whitespace-nowrap">{{ verta($category->created_at)->format('Y/m/d') }}</td>
                             <td class="border-b border-[#ebedf2] p-3 text-center dark:border-[#191e3a]">

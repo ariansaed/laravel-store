@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\Brands\BrandList;
 use App\Livewire\Admin\Brands\TrashedBrandList;
+use App\Livewire\Admin\Categories\CategoryAttributes;
 use App\Livewire\Admin\Categories\CategoryList;
 use App\Livewire\Admin\Categories\TrashedCategoryList;
 use App\Livewire\Admin\Colors\ColorList;
@@ -28,6 +29,7 @@ Route::get(uri: '/users', action: UserList::class)->name('admin.users.list')->la
 
 // -- Categories -- //
 Route::get(uri: '/categories', action: CategoryList::class)->name('admin.categories.list')->lazy();
+Route::get(uri: '/category_attribute/{category}', action: CategoryAttributes::class)->name('admin.categories.attribute')->lazy();
 Route::get(uri: '/trashed_categories', action: TrashedCategoryList::class)->name('admin.trashed_categories.list')->lazy();
 
 // -- Brands -- //
