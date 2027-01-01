@@ -16,6 +16,7 @@ use App\Livewire\Admin\Products\EditProduct;
 use App\Livewire\Admin\Products\EditProductPrice;
 use App\Livewire\Admin\Products\ProductList;
 use App\Livewire\Admin\Products\ProductPrices;
+use App\Livewire\Admin\Products\ProductProperties;
 use App\Livewire\Admin\Products\TrashedProductList;
 use App\Livewire\Admin\Users\UserList;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,7 @@ Route::get(uri: '/trashed_guaranties', action: TrashedguarantyList::class)->name
 // -- Guaranties --//
 Route::get(uri: '/create_product', action: CreateProduct::class)->name('admin.create.product')->lazy();
 Route::get(uri: '/edit_product/{product}', action: EditProduct::class)->name('admin.edit.product')->lazy();
+Route::get(uri: '/product_property/{product}', action: ProductProperties::class)->name('admin.product.property')->lazy();
 Route::get(uri: '/product_prices/{product}', action: ProductPrices::class)->name('admin.product.prices')->lazy();
 Route::get(uri: '/create_product_prices/{product}', action: CreateProductPrice::class)->name('admin.create.product.prices')->lazy();
 Route::get(uri: '/edit_product_prices/{product}', action: EditProductPrice::class)->name('admin.edit.product.prices')->lazy();

@@ -24,7 +24,7 @@ class Category extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
-    }   
+    }
 
     public function parentCategory(): BelongsTo
     {
@@ -35,6 +35,11 @@ class Category extends Model
     public function childCategory(): HasMany
     {
         return $this->hasMany(Category::class, 'parent_id', 'id');
+    }
+
+    public function categoryAttributes(): HasMany
+    {
+        return $this->hasMany(CategoryAttribute::class);
     }
 
     public static function getCategories(): array

@@ -15,7 +15,7 @@
         </div>
         <div class="flex">
             <a href="{{route('admin.trashed_products.list')}}" type="button" x-tooltip="Delete"
-               class="btn btn-danger m-1 w-[300px]">
+               class="btn btn-outline-danger m-1 w-[300px] border-r-4 rounded-xl shadow-lg shadow-red-700/50">
                 لیست محصولات حذف شده
 
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
@@ -34,7 +34,7 @@
                 </svg>
             </a>
             <a href="{{route('admin.create.product')}}" type="button" x-tooltip="createProduct"
-               class="btn btn-success m-1 w-[300px]">
+               class="btn btn-outline-success m-1 w-[300px] border-r-4 rounded-xl shadow-lg shadow-green-700/50">
                 ایجاد محصول جدید
 
             </a>
@@ -83,6 +83,7 @@
                         <th class="text-center">دسته بندی</th>
                         <th class="text-center">برند</th>
                         <th class="text-center">تنوع قیمت</th>
+{{--                        <th class="text-center">ویژگی محصول</th>--}}
                         <th class="text-center">تاریخ ایجاد</th>
                         <th class="text-center">عملیات</th>
                     </tr>
@@ -101,9 +102,17 @@
                             <td class="whitespace-nowrap">{{ number_format($product->price) }}</td>
                             <td class="whitespace-nowrap">{{ $product->category->name }}</td>
                             <td class="whitespace-nowrap">{{ $product->brand->name }}</td>
-                            <td class="whitespace-nowrap flex justify-center">
-                                <a href="{{route('admin.product.prices',$product->id)}}"
-                                   class="btn btn-outline-info border-r-4 rounded-xl shadow-lg shadow-blue-500/50">تنوع قیمت</a>
+                            <td class="whitespace-nowrap">
+                                <div class="flex flex-col items-center gap-2">
+                                    <a href="{{ route('admin.product.prices', $product->id) }}"
+                                       class="btn btn-outline-info w-24 h-10 inline-flex items-center justify-center border-r-4 rounded-xl shadow-lg shadow-blue-600/50">
+                                        تنوع قیمت
+                                    </a>
+                                    <a href="{{ route('admin.product.property', $product->id) }}"
+                                       class="btn btn-outline-warning w-24 h-10 inline-flex items-center justify-center border-r-4 rounded-xl shadow-lg shadow-yellow-600/50">
+                                        ویژگی محصول
+                                    </a>
+                                </div>
                             </td>
                             <td class="whitespace-nowrap">{{ verta($product->created_at)->format('Y/m/d') }}</td>
                             <td class=" flex items-center justify-center border-b border-[#ebedf2] p-3 text-center dark:border-[#191e3a]">
