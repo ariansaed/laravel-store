@@ -112,6 +112,10 @@
                                        class="btn btn-outline-warning w-24 h-10 inline-flex items-center justify-center border-r-4 rounded-xl shadow-lg shadow-yellow-600/50">
                                         ویژگی محصول
                                     </a>
+                                    <a href="{{ route('admin.product.gallery', $product->id) }}"
+                                       class="btn btn-outline-success w-24 h-10 inline-flex items-center justify-center border-r-4 rounded-xl shadow-lg shadow-green-600/50">
+                                        گالری  محصول
+                                    </a>
                                 </div>
                             </td>
                             <td class="whitespace-nowrap">{{ verta($product->created_at)->format('Y/m/d') }}</td>
